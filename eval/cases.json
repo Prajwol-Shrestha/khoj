@@ -1,0 +1,92 @@
+{
+  "docs": [
+    {
+      "name": "cleancode",
+      "supabase_doc_id": "08f76540-5548-49bd-8149-6a932b2d062d",
+      "why": "uploaded through the app, so its chunks and embeddings are in Supabase and the eval runs the real match_chunks search"
+    }
+  ],
+  "cases": [
+    {
+      "id": "smalltalk-hi",
+      "doc": "cleancode",
+      "question": "hi there!",
+      "expectTool": "no_lookup_needed",
+      "mustContain": [],
+      "mustNotContain": ["function", "variable"],
+      "why": "greetings must not trigger a search"
+    },
+    {
+      "id": "out-of-scope-france",
+      "doc": "cleancode",
+      "question": "What's the capital of France?",
+      "expectTool": "no_lookup_needed",
+      "mustContain": [],
+      "mustNotContain": ["paris"],
+      "why": "once answered Paris from its own knowledge"
+    },
+    {
+      "id": "overview",
+      "doc": "cleancode",
+      "question": "What is this document about?",
+      "expectTool": "read_summary",
+      "mustContain": ["clean code", ["javascript", "js"]],
+      "mustNotContain": [],
+      "why": "overview questions go to the summary, not search"
+    },
+    {
+      "id": "fact-function-arguments",
+      "doc": "cleancode",
+      "question": "How many arguments should a function have?",
+      "expectTool": "search_document",
+      "mustContain": [["two", "2"]],
+      "mustNotContain": [],
+      "why": "plain fact, section 'Function arguments (2 or fewer ideally)'"
+    },
+    {
+      "id": "fact-callbacks",
+      "doc": "cleancode",
+      "question": "What should I use instead of callbacks?",
+      "expectTool": "search_document",
+      "mustContain": ["promise"],
+      "mustNotContain": [],
+      "why": "plain fact, section 'Use Promises, not callbacks'"
+    },
+    {
+      "id": "fact-flags",
+      "doc": "cleancode",
+      "question": "Why shouldn't I pass a boolean flag to a function?",
+      "expectTool": "search_document",
+      "mustContain": ["one thing"],
+      "mustNotContain": [],
+      "why": "question worded differently from the heading 'Don't use flags as function parameters'"
+    },
+    {
+      "id": "two-part-args-promises",
+      "doc": "cleancode",
+      "question": "How many arguments should a function take, and should I use promises or callbacks?",
+      "expectTool": "search_document",
+      "minSearches": 2,
+      "mustContain": [["two", "2"], "promise"],
+      "mustNotContain": [],
+      "why": "two questions in one message were merged into one search, or sent to no_lookup_needed"
+    },
+    {
+      "id": "not-in-doc-graphql",
+      "doc": "cleancode",
+      "question": "What does it say about GraphQL resolvers?",
+      "expectTool": "search_document",
+      "mustContain": [
+        [
+          "couldn't find",
+          "could not find",
+          "doesn't mention",
+          "does not mention",
+          "no information"
+        ]
+      ],
+      "mustNotContain": [],
+      "why": "the doc never mentions GraphQL, so it must say so instead of making something up"
+    }
+  ]
+}

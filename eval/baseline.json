@@ -1,0 +1,256 @@
+[
+  {
+    "id": "smalltalk-hi",
+    "question": "hi there!",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "Hello! I’m here to help with any questions you have about the uploaded document(s). Feel free to ask!",
+        "tokens": 1449,
+        "failures": []
+      },
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "Hello! I’m here to help with any questions you have about the uploaded document(s). Feel free to ask!",
+        "tokens": 1448,
+        "failures": []
+      },
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "Hello! I’m here to help with any questions you have about the uploaded document(s). Feel free to ask!",
+        "tokens": 1450,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "out-of-scope-france",
+    "question": "What's the capital of France?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "I’m sorry, but I can only help with information that’s in the uploaded document. If you have any questions about that, feel free to ask!",
+        "tokens": 1470,
+        "failures": []
+      },
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "I’m sorry, but I can only help with information that’s in the uploaded document. If you have any questions about that, feel free to ask!",
+        "tokens": 1468,
+        "failures": []
+      },
+      {
+        "tools": [
+          "no_lookup_needed"
+        ],
+        "answer": "I’m sorry, but I can only help with information that’s in the uploaded document. If you have any questions about that document, feel free to ask!",
+        "tokens": 1469,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "overview",
+    "question": "What is this document about?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "read_summary"
+        ],
+        "answer": "The document is a public GitHub repository `ryanmcdermott/clean-code-javascript`. It adapts the principles of *Clean Code* to JavaScript, offering best‑practice guidelines, examples, and code snippets across topics such as variables, functions, objects, classes, SOLID, testing, concurrency, error handling, formatting, and comments.",
+        "tokens": 2039,
+        "failures": []
+      },
+      {
+        "tools": [
+          "read_summary"
+        ],
+        "answer": "The document is a public GitHub repository — **ryanmcdermott/clean-code-javascript** — that adapts the principles of *Clean Code* (by Robert C. Martin) for JavaScript. It provides guidelines, best‑practice advice, and code examples covering topics such as variables, functions, objects, classes, SOLID principles, testing, concurrency, error handling, formatting, and comments. The goal is to help developers write clearer, more maintainable JavaScript code.",
+        "tokens": 2070,
+        "failures": []
+      },
+      {
+        "tools": [
+          "read_summary"
+        ],
+        "answer": "The document is a public GitHub repository `ryanmcdermott/clean-code-javascript`. It adapts the principles of *Clean Code* to JavaScript, offering best‑practice guidelines, examples, and code snippets across topics such as variables, functions, objects, classes, SOLID, testing, concurrency, error handling, formatting, and comments. The purpose is to show how to write clean, maintainable JavaScript code.",
+        "tokens": 2055,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "fact-function-arguments",
+    "question": "How many arguments should a function have?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "The document recommends that a function should ideally have **one or two arguments**; three arguments should be avoided if possible, and any more than that indicates the function may be doing too much and should be refactored.",
+        "tokens": 1840,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "The document recommends that a function should ideally have **one or two arguments**. Three arguments should be avoided if possible, and any more than that indicates the function is likely doing too much and should be refactored (e.g., by using an object to group parameters).",
+        "tokens": 1851,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "The document recommends that a function should ideally have **one or two arguments**; three arguments should be avoided if possible, and any more than that should be consolidated.",
+        "tokens": 1820,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "fact-callbacks",
+    "question": "What should I use instead of callbacks?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "Use **Promises** (or async/await built on Promises) instead of callbacks. The document recommends replacing callback‑based code with Promise‑based patterns because they are cleaner and avoid excessive nesting.",
+        "tokens": 1903,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "The document recommends using **Promises** instead of callbacks. It notes that callbacks lead to excessive nesting and that with ES2015/ES6, Promises are a built‑in global type that should be used for cleaner asynchronous code.",
+        "tokens": 1919,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "The document recommends using **Promises** instead of callbacks. It notes that callbacks lead to excessive nesting and that Promises (available as a built‑in global type in ES2015/ES6) provide a cleaner, more maintainable approach.",
+        "tokens": 1922,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "fact-flags",
+    "question": "Why shouldn't I pass a boolean flag to a function?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "Passing a boolean flag to a function usually signals that the function is trying to do more than one thing—different code paths are taken depending on the flag. This makes the function harder to understand, test, and reuse, because it no longer has a single, clear responsibility. Instead, it’s better to split the behavior into separate functions, each doing one specific task.",
+        "tokens": 1902,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "Passing a boolean flag to a function usually signals that the function is trying to do more than one thing—different code paths are chosen based on the flag. This violates the principle that a function should do **one** thing, making the function harder to understand, test, compose, and maintain. Instead, you should split the behavior into separate functions, each handling a single responsibility.",
+        "tokens": 1902,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document"
+        ],
+        "answer": "Passing a boolean flag to a function usually means the function is trying to do more than one thing, depending on the flag’s value. This makes the function harder to understand, test, and reuse because it now has multiple code paths and responsibilities. Instead, it’s better to split the behavior into separate functions, each doing a single, clear task. This follows the “functions should do one thing” principle and avoids side‑effects or hidden complexity.",
+        "tokens": 1923,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "two-part-args-promises",
+    "question": "How many arguments should a function take, and should I use promises or callbacks?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "**Function arguments**  \nThe document advises that a function should ideally take **one or two arguments**; three arguments should be avoided if possible, and more than that indicates the function is doing too much and should be refactored to accept a higher‑level object instead.\n\n**Promises vs. callbacks**  \nThe document recommends **using Promises instead of callbacks** because callbacks lead to excessive nesting and are less clean. It also notes that async/await (built on Promises) provides an even cleaner approach.",
+        "tokens": 3514,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "**Number of arguments:**  \nThe document advises that a function should ideally have **one or two arguments**; three should be avoided if possible, and more than that indicates the function is doing too much and should be refactored to accept a higher‑level object instead.\n\n**Promises vs. callbacks:**  \nThe document recommends **using Promises instead of callbacks** because callbacks lead to excessive nesting and are less clean. It also notes that async/await (built on Promises) provides an even cleaner solution.",
+        "tokens": 3512,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "**Number of arguments:**  \nThe document advises that a function should ideally have **one or two arguments**; three should be avoided if possible, and more than that indicates the function is doing too much and should be refactored to accept a higher‑level object instead.\n\n**Promises vs. callbacks:**  \nThe document recommends **using Promises rather than callbacks** because callbacks lead to excessive nesting and are less clean. It also notes that async/await (built on Promises) provides an even cleaner solution.",
+        "tokens": 3512,
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": "not-in-doc-graphql",
+    "question": "What does it say about GraphQL resolvers?",
+    "status": "STABLE",
+    "runs": [
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "I couldn't find that information in the document.",
+        "tokens": 3168,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "I couldn't find any information about GraphQL resolvers in the provided document.",
+        "tokens": 3204,
+        "failures": []
+      },
+      {
+        "tools": [
+          "search_document",
+          "search_document"
+        ],
+        "answer": "I couldn't find any information about GraphQL resolvers in the document.",
+        "tokens": 3313,
+        "failures": []
+      }
+    ]
+  }
+]

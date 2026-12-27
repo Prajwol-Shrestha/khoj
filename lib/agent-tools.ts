@@ -20,7 +20,7 @@ export function documentTools(
   return [
     defineTool(
       "search_document",
-      "Search the document for passages that answer a specific question or detail. Returns the closest passages with similarity scores. Write a short descriptive phrase with the important terms, never a single word.",
+      "Search the document for passages that answer a specific question or detail. Returns the closest passages with similarity scores. Write a short descriptive phrase with the important terms, never a single word. One topic per call: for a question with two parts, call it twice.",
       {
         query: {
           type: "string",
@@ -82,7 +82,7 @@ export function documentTools(
 
     defineTool(
       "no_lookup_needed",
-      "Call this when the message is a greeting, thanks, small talk, or has nothing to do with the document (general knowledge, questions about you). Never use it for a question about the document.",
+      "Call this only for greetings, thanks and small talk, or a question clearly about something else, like the weather. If the document could possibly answer the question, use search_document instead.",
       {},
       async () => ({
         content:

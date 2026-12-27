@@ -85,9 +85,11 @@ Every tool takes a `reason` argument, listed first. The model writes its reason 
 |---|---|
 | `search_document` | a specific question or detail |
 | `read_summary` | an overview, or basic facts such as names and contact details |
-| `no_lookup_needed` | greetings, thanks, small talk, anything unrelated to the document |
+| `no_lookup_needed` | greetings, thanks, small talk, or a question clearly about something else (when in doubt, the model searches) |
 
 Which tool a message gets is the model's choice, based on these descriptions and the system prompt. Our code has no rule for it.
+
+A message that asks two things gets one search per part. "How many arguments should a function have, and how should I handle errors with promises?" becomes two calls, `"maximum number of arguments for a function"` and `"handle errors with promises"`. A single search for both would land between the two topics and miss one of them.
 
 ## What the browser gets, and what is saved
 

@@ -2,6 +2,7 @@ import { runAgent } from "@/lib/agent";
 import { documentTools, type MatchedChunk } from "@/lib/agent-tools";
 import { getUser, jsonError, serverError } from "@/lib/api";
 import { GUEST_TOKEN_KEY } from "@/lib/guest";
+import { SYSTEM_PROMPT } from "@/lib/prompts";
 import { rateLimit } from "@/lib/rate-limit";
 import { encodeEvent } from "@/lib/sse";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,16 +10,6 @@ import type { AgentStep, Role, SourceChunkData } from "@/lib/types";
 import { NextRequest } from "next/server";
 
 const MAX_HISTORY_MESSAGES = 10;
-const NO_ANSWER = "I couldn't find that information in the document.";
-
-const SYSTEM_PROMPT = `You are the assistant in a chat about an uploaded document, or about a few uploaded documents together. You answer strictly from what the document says, and you look things up with tools.
-Start every reply with a tool call:
-- search_document: for a specific question or detail. Before saying you couldn't find something, search at least twice with different wording.
-- read_summary: for an overview of the document, or basic facts about it (what it is, who it is about, names, contact details).
-- no_lookup_needed: for greetings, thanks, small talk and anything unrelated to the document.
-Every tool call takes a short "reason": one sentence on what you need and why. Write no other text before a tool call.
-Answer only from what the tools return. If it is not there, say "${NO_ANSWER}" Do not make up information. Be concise and clear.
-If the user wants an overview and the summary seems to cover only part of the document, say so.`;
 
 const SSE_HEADERS = {
   "Content-Type": "text/event-stream",
