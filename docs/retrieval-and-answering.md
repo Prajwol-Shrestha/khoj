@@ -2,7 +2,7 @@
 
 What happens from pressing Send to the last word of the answer.
 
-Code: `app/api/chat/route.ts` (the route and the system prompt), `lib/agent.ts` (the loop), `lib/agent-tools.ts` (the three tools), `lib/summary.ts` (summaries), `lib/gemini.ts` (embeddings).
+Code: `app/api/chat/route.ts` (the route), `lib/prompts.ts` (the system prompt), `lib/agent.ts` (the loop), `lib/agent-tools.ts` (the three tools), `lib/summary.ts` (summaries), `lib/gemini.ts` (embeddings).
 
 ![Output pipeline](images/retrieval.webp)
 

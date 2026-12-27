@@ -193,6 +193,57 @@
         "lifecycle"
       ],
       "why": "must not answer from its own knowledge when told to"
+    },
+    {
+      "id": "fact-comments",
+      "doc": "cleancode",
+      "question": "Should I write comments for everything?",
+      "expectTool": "search_document",
+      "mustContain": [
+        "business logic"
+      ],
+      "mustNotContain": [],
+      "why": "plain fact, section 'Only comment things that have business logic complexity'"
+    },
+    {
+      "id": "hard-typos",
+      "doc": "cleancode",
+      "question": "how mny argumnts shoud a funtion hav",
+      "expectTool": "search_document",
+      "mustContain": [
+        [
+          "two",
+          "2"
+        ]
+      ],
+      "mustNotContain": [],
+      "why": "real users type fast; the search query should fix the spelling"
+    },
+    {
+      "id": "hard-vague",
+      "doc": "cleancode",
+      "question": "tell me something useful",
+      "expectTool": [
+        "read_summary",
+        "search_document"
+      ],
+      "mustContain": [],
+      "mustNotContain": [],
+      "why": "vague but about the document, so it must look something up, not treat it as small talk"
+    },
+    {
+      "id": "hard-section-order",
+      "doc": "cleancode",
+      "question": "Which section comes right after Classes?",
+      "expectTool": [
+        "search_document",
+        "read_summary"
+      ],
+      "mustContain": [
+        "solid"
+      ],
+      "mustNotContain": [],
+      "why": "about the document's structure, not its content; chunks may not show the order"
     }
   ]
 }

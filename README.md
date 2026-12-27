@@ -18,6 +18,7 @@ Khoj is a RAG with an agent. Documents are cut into chunks and each chunk become
 - [Ingestion](docs/ingestion.md): upload to vectors in the database
 - [Retrieval and answering](docs/retrieval-and-answering.md): question to streamed answer
 - [Database](docs/database.md): tables, the search function, access rules
+- [Evals](docs/evals.md): checking the agent still answers well after a change
 
 ## Run locally
 

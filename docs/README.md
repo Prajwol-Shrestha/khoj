@@ -16,6 +16,7 @@ Each guide explains one part of the diagram, with small examples.
 | [Ingestion](ingestion.md) | Upload, extract, embed, store, sessions and collections | `lib/ingest.ts`, `app/api/upload/route.ts` |
 | [Retrieval and answering](retrieval-and-answering.md) | The agent loop and its tools, similarity search, summaries, streaming, steps | `app/api/chat/route.ts`, `lib/agent.ts`, `lib/agent-tools.ts` |
 | [Database](database.md) | Tables, the `match_chunks` search function, access rules, deletes ([schema.sql](schema.sql)) | `docs/schema.sql` |
+| [Evals](evals.md) | Test questions with expected answers, run against the real agent to catch regressions | `eval/run.ts`, `eval/cases.json` |
 
 ## Key numbers
 
