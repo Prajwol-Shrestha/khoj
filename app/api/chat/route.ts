@@ -7,6 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { encodeEvent } from "@/lib/sse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AgentStep, Role, SourceChunkData } from "@/lib/types";
+import Groq from "groq-sdk";
 import { NextRequest } from "next/server";
 
 const MAX_HISTORY_MESSAGES = 10;
@@ -115,12 +116,12 @@ export async function POST(req: NextRequest) {
           controller.enqueue(encodeEvent({ type: "done" }));
         } catch (error) {
           console.error("Chat stream error:", error);
-          controller.enqueue(
-            encodeEvent({
-              type: "error",
-              message: error instanceof Error ? error.message : "Streaming failed",
-            }),
-          );
+          // the raw error can include provider details, so the user gets a plain message
+          const message =
+            error instanceof Groq.RateLimitError
+              ? "Khoj is busy right now. Please try again in a few minutes."
+              : "Something went wrong while answering. Please try again.";
+          controller.enqueue(encodeEvent({ type: "error", message }));
         }
 
         // has to finish before close(), the host may stop the function after it

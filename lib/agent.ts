@@ -2,7 +2,8 @@ import type { AgentStep } from "@/lib/types";
 import Groq from "groq-sdk";
 import type { CompletionUsage } from "groq-sdk/resources/completions";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
+// no retries: on a rate limit the SDK would wait out retry-after, which can be minutes
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY!, maxRetries: 0 });
 
 const MODEL = "openai/gpt-oss-120b";
 const MAX_STEPS = 4;

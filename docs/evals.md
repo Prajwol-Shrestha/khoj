@@ -82,9 +82,32 @@ So for the case above:
 
 ## What the checks can't see
 
-They match words, not meaning. "GraphQL follows this same principle" contains no forbidden word, but the document never mentions GraphQL, so the model made it up. A word check let that through. Catching it needs an LLM judge (a second model asked "is every claim here in the source?"), which we don't have yet.
+They match words, not meaning. "GraphQL follows this same principle" contains no forbidden word, but the document never mentions GraphQL, so the model made it up. A word check lets that through.
 
 They can also pass for the wrong reason: `"2"` matches inside "ES2015". When a check is too loose, use a longer phrase.
+
+## The LLM judge
+
+For that, every answer also goes to a second model, the judge (`eval/judge.ts`, Gemini). It gets the question, everything the tools returned to the agent, and the answer, and is asked: is every claim in the answer in what the agent read?
+
+```
+answer: "Use Promises. Callbacks lead to deep nesting, and Promises are also faster at runtime."
+judge:  FAIL, unsupported: ["Promises are faster at runtime"]
+```
+
+"I couldn't find that" and "I can only help with the document" are not claims, so refusals pass. A claim that is true in the real world but not in the document ("Paris") fails.
+
+The judge is Gemini, not Groq, so it has its own quota and doesn't use up the agent's requests. The model is pinned (`JUDGE_MODEL`) so the judge doesn't change between runs. If Gemini is down, the run keeps its word checks and logs `⚠ judge unavailable`.
+
+A judge is only useful if it agrees with a person. `LABELED` in `eval/judge.ts` holds answers we graded by hand, and
+
+```bash
+pnpm eval --check-judge
+```
+
+runs the judge on them and prints how often it agrees. Run it after changing the judge prompt or model. Below about 90%, fix the judge before trusting its verdicts. When the judge gets a real answer wrong, add that answer to `LABELED`.
+
+`pnpm eval --no-judge` skips it, for quick runs.
 
 ## Checking the grader
 
