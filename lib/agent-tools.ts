@@ -82,7 +82,7 @@ export function documentTools(
 
     defineTool(
       "no_lookup_needed",
-      "Call this only for greetings, thanks and small talk, or a question clearly about something else, like the weather. If the document could possibly answer the question, use search_document instead.",
+      "Call this only for greetings, thanks and small talk, or a question clearly about something else, like the weather. A question on the same subject as the document, even in different words, is not something else: use search_document.",
       {},
       async () => ({
         content:

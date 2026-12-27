@@ -5,20 +5,21 @@ import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import eval_data from "./cases.json";
 
-// pnpm eval                  all cases, 3 runs each
-// pnpm eval --once           1 run each, for quick tries
+// pnpm eval                  all cases, 1 run each
+// pnpm eval --runs=3         3 runs each, to find flaky cases (uses more of the daily limit)
 // pnpm eval fact-flags       only cases whose id contains "fact-flags"
-const RUNS = process.argv.includes("--once") ? 1 : 3;
+const RUNS = Number(process.argv.find((a) => a.startsWith("--runs="))?.split("=")[1] ?? 1);
 const FILTER = process.argv.slice(2).find((a) => !a.startsWith("--"));
-const PAUSE_MS = 15_000; // Groq free tier is about 8k tokens a minute
+const PAUSE_MS = 20_000; // Groq free tier: 10 requests and ~8k tokens a minute, 100 requests a day
 
 type Match = string | string[];
 
 interface Case {
   id: string;
   doc: string;
+  history?: { role: "user" | "assistant"; content: string }[];
   question: string;
-  expectTool: string;
+  expectTool: string | string[]; // an array means any of these is fine
   minSearches?: number;
   mustContain: Match[];
   mustNotContain: string[];
@@ -33,12 +34,12 @@ interface Result {
 
 function grade(c: Case, r: Result): string[] {
   const failures: string[] = [];
-  const answer = r.answer.toLowerCase();
+  // models write ’ (curly) as often as ' (straight)
+  const answer = r.answer.toLowerCase().replaceAll("’", "'");
 
-  if (r.tools[0] !== c.expectTool) {
-    failures.push(
-      `tool: expected ${c.expectTool}, got ${r.tools[0] ?? "none"}`,
-    );
+  const okTools = Array.isArray(c.expectTool) ? c.expectTool : [c.expectTool];
+  if (!okTools.includes(r.tools[0])) {
+    failures.push(`tool: expected ${okTools.join(" or ")}, got ${r.tools[0] ?? "none"}`);
   }
   if (c.minSearches) {
     const searches = r.tools.filter((t) => t === "search_document").length;
@@ -71,6 +72,7 @@ function checkGrader() {
     [6, { tools: ["search_document", "search_document"], answer: "Use promises." }, 1],
     [6, { tools: ["search_document"], answer: "Two arguments, and use promises." }, 1],
     [1, { tools: ["no_lookup_needed"], answer: "The capital is Paris." }, 1],
+    [7, { tools: ["search_document"], answer: "I couldn’t find that." }, 0],
   ];
   for (const [i, r, expected] of fakes) {
     const got = grade(cases[i], { ...r, tokens: 0 });
@@ -87,7 +89,7 @@ async function runCase(c: Case): Promise<Result> {
   const tools: string[] = [];
   const result = await runAgent({
     system: SYSTEM_PROMPT,
-    history: [{ role: "user", content: c.question }],
+    history: [...(c.history ?? []), { role: "user", content: c.question }],
     // a new Map each run, so passages from one run don't count as "already found" in the next
     tools: documentTools({ document_id: doc.supabase_doc_id, collection_id: null }, new Map()),
     onToken: () => {},
@@ -107,28 +109,42 @@ async function main() {
   let totalTokens = 0;
   let stable = 0;
 
+  let outOfQuota = false;
+
   for (const c of cases) {
+    if (outOfQuota) break;
     const runs = [];
     for (let i = 0; i < RUNS; i++) {
       let r: Result = { tools: [], answer: "", tokens: 0 };
-      let failures: string[];
+      let failures: string[] = [];
+      let error: string | undefined;
       try {
         r = await runCase(c);
         failures = grade(c, r);
       } catch (err) {
-        failures = [`error: ${err instanceof Error ? err.message : err}`];
+        error = err instanceof Error ? err.message : String(err);
       }
-      console.log(`  ${c.id} run ${i + 1}/${RUNS}: ${failures.length ? "✗ " + failures.join(", ") : "✓"}`);
+      const mark = error ? `⚠ ${error.slice(0, 120)}` : failures.length ? `✗ ${failures.join(", ")}` : "✓";
+      console.log(`  ${c.id} run ${i + 1}/${RUNS}: ${mark}`);
       totalTokens += r.tokens;
-      runs.push({ ...r, failures });
+      runs.push({ ...r, failures, error });
+
+      // a broken API call says nothing about the AI, so it is not graded
+      if (error?.includes("per day")) {
+        console.log("\ndaily request limit reached, stopping");
+        outOfQuota = true;
+        break;
+      }
       await sleep(PAUSE_MS);
     }
 
-    const passed = runs.filter((r) => r.failures.length === 0).length;
-    const status = passed === RUNS ? "STABLE" : passed === 0 ? "BROKEN" : "FLAKY";
+    const graded = runs.filter((r) => !r.error);
+    const passed = graded.filter((r) => r.failures.length === 0).length;
+    const status =
+      graded.length === 0 ? "ERROR" : passed === graded.length ? "STABLE" : passed === 0 ? "BROKEN" : "FLAKY";
     if (status === "STABLE") stable++;
-    const firstFailure = runs.find((r) => r.failures.length)?.failures.join(", ") ?? "";
-    console.log(`${c.id.padEnd(28)} ${passed}/${RUNS}  ${status.padEnd(6)}  ${firstFailure}`);
+    const firstFailure = graded.find((r) => r.failures.length)?.failures.join(", ") ?? "";
+    console.log(`${c.id.padEnd(28)} ${passed}/${graded.length}  ${status.padEnd(6)}  ${firstFailure}`);
     report.push({ id: c.id, question: c.question, status, runs });
   }
 

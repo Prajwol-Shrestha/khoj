@@ -33,7 +33,7 @@ export default function SiteHeader({
               className="inline-block h-1.5 w-1.5 rounded-full bg-green"
               style={{ boxShadow: "0 0 8px var(--green)" }}
             />
-            online · llama-3.1 · gemini-embed
+            online · gpt-oss · gemini-embed
           </span>
 
           {user ? (
